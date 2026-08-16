@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOREST MINIGAME</title>
+
+<style>
+html,body{
+margin:0;
+overflow:hidden;
+background:#000;
+}
+
+canvas{
+width:100vw;
+height:100vh;
+display:block;
+image-rendering:pixelated;
+image-rendering:crisp-edges;
+}
+</style>
+</head>
+<body>
+
+<canvas id="game" width="320" height="180"></canvas>
+
+<script>
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+ctx.imageSmoothingEnabled=false;
+
+let frame=0;
+
+const C={
+bg:"#061109",
+sky:"#08140C",
+ground:"#11100D",
+tree1:"#0A170F",
+tree2:"#132117",
+tree3:"#19311D",
+trunk:"#2B1A10",
+wood:"#6A4422",
+fire1:"#FF4A00",
+fire2:"#FFB000",
+smoke:"#2F2F2F",
+skin:"#E8E8E8",
+blue:"#3E7FFF",
+green:"#2E6B32"
+};
+
+function px(x,y,w,h,c){
+ctx.fillStyle=c;
+ctx.fillRect(Math.floor(x),Math.floor(y),w,h);
+}
+
+// ---------- ЛЕС ----------
+
+function drawForest(speed){
+
+ctx.fillStyle=C.bg;
+ctx.fillRect(0,0,320,180);
+
+ctx.fillStyle=C.sky;
+ctx.fillRect(0,0,320,95);
+
+// луна
+px(252,18,10,10,"#5E6C61");
+px(254,20,6,6,"#8A998E");
+
+// дальние деревья
+for(let i=0;i<28;i++){
+
+let x=(i*16-speed*0.2)%340-20;
+
+ctx.fillStyle=C.tree1;
+
+ctx.beginPath();
+ctx.moveTo(x,120);
+ctx.lineTo(x+8,55);
+ctx.lineTo(x+16,120);
+ctx.fill();
+
+}
+
+// средний слой
+
+for(let i=0;i<24;i++){
+
+let x=(i*18-speed*0.55)%340-20;
+
+px(x+7,60,4,62,C.trunk);
+
+px(x-2,36,22,8,C.tree2);
+px(x-6,48,30,8,C.tree2);
+px(x-10,60,38,8,C.tree2);
+px(x-6,72,30,8,C.tree2);
+
+}
+
+// передний слой
+
+for(let i=0;i<20;i++){
+
+let x=(i*22-speed)%360-20;
+
+px(x+6,78,5,60,C.trunk);
+
+px(x-2,54,20,8,C.tree3);
+px(x-6,66,28,8,C.tree3);
+px(x-10,78,36,8,C.tree3);
+
+}
+
+// кусты
+
+for(let i=0;i<32;i++){
+
+let x=(i*12-speed*1.25)%340-10;
+
+px(x,136,8,4,"#17311B");
+px(x-2,140,12,4,"#17311B");
+
+}
+
+// земля
+
+ctx.fillStyle=C.ground;
+ctx.fillRect(0,144,320,36);
+
+}
+
+// ---------- КРЕСТ ----------
+
+function drawCross(){
+
+const x=160;
+const y=28;
+
+ctx.fillStyle="rgba(255,90,0,.12)";
+ctx.beginPath();
+ctx.arc(x,104,44,0,7);
+ctx.fill();
+
+ctx.fillStyle="rgba(255,180,0,.05)";
+ctx.beginPath();
+ctx.arc(x,104,68,0,7);
+ctx.fill();
+
+// крест
+
+px(x-3,y,6,84,C.wood);
+px(x-26,y+24,52,6,C.wood);
+
+// человек
+
+px(x-2,y+18,4,4,C.skin);
+px(x-2,y+23,4,20,C.skin);
+
+px(x-14,y+28,12,3,C.skin);
+px(x+2,y+28,12,3,C.skin);
+
+px(x-2,y+43,3,18,C.skin);
+px(x+1,y+43,3,18,C.skin);
+
+// огонь
+
+const t=(frame>>3)&1;
+
+for(let i=0;i<12;i++){
+
+let h=14+(i%3)*4+(t?2:0);
+
+px(x-24+i*4,108-h,4,h,i%2?C.fire1:C.fire2);
+
+}
+
+// дым
+
+for(let i=0;i<10;i++){
+
+let yy=82-(frame+i*10)%70;
+
+px(x-4+(i%3)*3,yy,6,4,C.smoke);
+
+}
+
+}
+
+// ---------- МАЛЬЧИК ----------
+
+function boy(x,y,color,f){
+
+px(x+2,y,4,4,C.skin);
+px(x+1,y+4,6,8,color);
+
+const step=(f>>2)&1;
+
+if(step){
+
+px(x+1,y+12,2,6,C.skin);
+px(x+5,y+12,2,4,C.skin);
+
+}else{
+
+px(x+1,y+12,2,4,C.skin);
+px(x+5,y+12,2,6,C.skin);
+
+}
+
+px(x-3,y+5,4,2,C.skin);
+px(x+7,y+5,4,2,C.skin);
+
+}
+
+// ---------- ТУМАН ----------
+
+function fog(){
+
+ctx.fillStyle="rgba(90,120,90,.04)";
+
+for(let i=0;i<6;i++){
+
+let x=((frame*0.25)+(i*60))%380-60;
+
+ctx.fillRect(x,110+i*4,70,18);
+
+}
+
+}
+
+// ---------- VHS ----------
+
+function VHS(){
+
+ctx.fillStyle="rgba(255,255,255,.05)";
+
+for(let y=0;y<180;y+=2){
+
+ctx.fillRect(0,y,320,1);
+
+}
+
+ctx.fillStyle="rgba(255,255,255,.02)";
+
+for(let i=0;i<140;i++){
+
+ctx.fillRect(
+Math.random()*320,
+Math.random()*180,
+1,
+1
+);
+
+}
+
+if(frame%180<6){
+
+let y=Math.random()*180;
+
+ctx.fillStyle="rgba(255,255,255,.08)";
+ctx.fillRect(0,y,320,2);
+
+}
+
+if(frame%240<4){
+
+ctx.globalCompositeOperation="screen";
+
+ctx.fillStyle="rgba(255,0,0,.05)";
+ctx.fillRect(2,0,320,180);
+
+ctx.fillStyle="rgba(0,255,255,.04)";
+ctx.fillRect(-2,0,320,180);
+
+ctx.globalCompositeOperation="source-over";
+
+}
+
+// виньетка
+
+const g=ctx.createRadialGradient(160,90,60,160,90,170);
+
+g.addColorStop(0,"rgba(0,0,0,0)");
+g.addColorStop(1,"rgba(0,0,0,.6)");
+
+ctx.fillStyle=g;
+ctx.fillRect(0,0,320,180);
+
+}
+
+// ---------- ГЛИТЧ ----------
+
+function glitch(){
+
+ctx.drawImage(canvas,2,0);
+
+ctx.fillStyle="rgba(255,0,0,.15)";
+ctx.fillRect(0,0,320,180);
+
+for(let i=0;i<4;i++){
+
+let y=Math.random()*180;
+
+ctx.drawImage(canvas,
+0,y,320,3,
+Math.random()*6-3,y,320,3);
+
+}
+
+}
+
+// ---------- ОСНОВНОЙ ЦИКЛ ----------
+
+function draw(){
+
+let speed=frame<360?0:frame-360;
+
+drawForest(speed);
+
+fog();
+
+if(frame<360){
+
+drawCross();
+
+if(frame%40<2){
+
+ctx.fillStyle="rgba(255,180,0,.06)";
+ctx.fillRect(0,0,320,180);
+
+}
+
+}else{
+
+boy(122,118,C.blue,frame);
+boy(94,118,C.green,frame+8);
+
+if(frame<390) glitch();
+
+}
+
+VHS();
+
+frame++;
+
+requestAnimationFrame(draw);
+
+}
+
+draw();
+
+// переход
+
+setTimeout(()=>{
+
+location.href="../news/";
+
+},12000);
+
+</script>
+
+</body>
+</html>
